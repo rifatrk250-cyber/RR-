@@ -393,3 +393,155 @@ footer strong {
     padding: 18px;
   }
 }
+css
+/* DEVIL PREMIUM INTRO */
+
+.devil-intro {
+  position: relative;
+  overflow: hidden;
+  min-height: 560px;
+  padding: 85px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 30%,
+    rgba(230, 20, 50, 0.20), transparent 55%),
+    linear-gradient(145deg, #171010, #080808 65%);
+  border-bottom: 1px solid #292929;
+}
+
+.intro-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: #e6002e;
+  filter: blur(150px);
+  opacity: 0.17;
+  border-radius: 50%;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+}
+
+.intro-tag {
+  display: inline-block;
+  color: #ff4058;
+  border: 1px solid #6e1827;
+  background: rgba(230, 20, 50, 0.08);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+.intro-content h2 {
+  color: #fff;
+  font-size: clamp(32px, 6vw, 54px);
+  line-height: 1.35;
+  margin: 10px 0 18px;
+  font-weight: 800;
+}
+
+.intro-content h2 span {
+  color: #ff3048;
+}
+
+.intro-content h3 {
+  color: #ff5265;
+  font-size: 22px;
+  margin-bottom: 25px;
+}
+
+.intro-content p {
+  color: #c9c9c9;
+  font-size: 17px;
+  line-height: 1.9;
+  margin: 14px auto;
+  max-width: 680px;
+}
+
+.intro-highlight {
+  color: #fff;
+  background: rgba(255, 40, 65, 0.08);
+  border: 1px solid rgba(255, 50, 75, 0.35);
+  border-radius: 15px;
+  padding: 18px;
+  margin: 28px auto;
+  max-width: 650px;
+  line-height: 1.8;
+}
+
+.intro-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.intro-primary,
+.intro-secondary {
+  display: inline-block;
+  text-decoration: none;
+  padding: 15px 24px;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.intro-primary {
+  color: white;
+  background: linear-gradient(120deg, #ff3048, #bd001f);
+}
+
+.intro-secondary {
+  color: white;
+  background: #222;
+  border: 1px solid #555;
+}
+
+.intro-primary:hover,
+.intro-secondary:hover {
+  transform: translateY(-3px);
+}
+
+.intro-footer {
+  color: #888;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+  .devil-intro {
+    min-height: 520px;
+    padding: 65px 20px;
+  }
+
+  .intro-content h3 {
+    font-size: 19px;
+  }
+
+  .intro-content p {
+    font-size: 15px;
+  }
+
+  .intro-buttons {
+    flex-direction: column;
+  }
+
+  .intro-buttons a {
+    text-align: center;
+  }
+}
