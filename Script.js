@@ -21,13 +21,12 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// ADMIN UID
 const ADMIN_UID = "AEImZvntkqe8pmlibKtjMgeqt823";
 
 let currentUser = null;
+let currentRole = "customer";
 let allProducts = [];
 
-// SAFE HTML
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -38,21 +37,57 @@ function safe(value) {
   })[char]);
 }
 
+// MESSAGE
 function message(id, text) {
-  const element = document.getElementById(id);
+  const aliases = {
+    dashboardInfo: "dashboardData",
+    orderList: "myOrders",
+    sellerOrderList: "sellerOrders"
+  };
+
+  const targetId = aliases[id] || id;
+  let element = document.getElementById(targetId);
+
+  if (!element) {
+    element = document.createElement("p");
+    element.id = targetId;
+
+    const sections = {
+      authMessage: "#account .panel",
+      userInfo: "#account .panel",
+      shopMessage: "#seller .panel",
+      productMessage: "#add-product .panel",
+      dashboardInfo: "#dashboardData",
+      orderList: "#myOrders",
+      sellerOrderList: "#sellerOrders"
+    };
+
+    const parent = document.querySelector(sections[id] || "");
+    if (parent) parent.appendChild(element);
+  }
+
   if (element) element.textContent = text;
 }
 
 // MENU
 window.toggleMenu = function () {
-  document.getElementById("menu")?.classList.toggle("active");
+  const menu = document.getElementById("menu");
+  const button = document.getElementById("menuButton");
+
+  menu?.classList.toggle("menu-open");
+
+  button?.setAttribute(
+    "aria-expanded",
+    menu?.classList.contains("menu-open") ? "true" : "false"
+  );
 };
 
 // REGISTER
 window.registerUser = async function () {
-  const name = document.getElementById("regName").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
 
   if (!name || !email || password.length < 6) {
     message("authMessage", "নাম, ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
@@ -67,10 +102,11 @@ window.registerUser = async function () {
     await setDoc(doc(db, "users", result.user.uid), {
       name,
       email,
-      role: "seller",
+      role,
       createdAt: serverTimestamp()
     });
 
+    currentRole = role;
     message("authMessage", "অ্যাকাউন্ট তৈরি হয়েছে!");
   } catch (error) {
     message("authMessage", error.message);
@@ -81,6 +117,11 @@ window.registerUser = async function () {
 window.loginUser = async function () {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    message("authMessage", "ইমেইল ও পাসওয়ার্ড লিখুন।");
+    return;
+  }
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
@@ -104,23 +145,36 @@ window.logoutUser = async function () {
 onAuthStateChanged(auth, async user => {
   currentUser = user;
 
-  if (user) {
-    message("userInfo", "লগইন করা হয়েছে: " + user.email);
+  if (!user) {
+    currentRole = "customer";
+    message("userInfo", "আপনি লগইন করেননি।");
+    message("dashboardInfo", "ড্যাশবোর্ড দেখতে লগইন করুন।");
+    return;
+  }
+
+  message("userInfo", "লগইন করা হয়েছে: " + user.email);
+
+  try {
+    const userSnap = await getDoc(doc(db, "users", user.uid));
+
+    if (userSnap.exists()) {
+      currentRole = userSnap.data().role || "customer";
+    }
+
     await loadShops();
     await loadProducts();
     await loadDashboard();
     await loadCustomerOrders();
     await loadSellerOrders();
-  } else {
-    message("userInfo", "আপনি লগইন করেননি।");
-    message("dashboardInfo", "ড্যাশবোর্ড দেখতে লগইন করুন।");
+
+  } catch (error) {
+    console.error("Account loading error:", error);
   }
 });
 
-// CREATE SHOP SLUG
+// SHOP SLUG
 function makeSlug(name) {
-  return name
-    .toLowerCase()
+  return name.toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
@@ -138,7 +192,13 @@ window.createShop = async function () {
     return;
   }
 
+  if (currentRole !== "seller") {
+    message("shopMessage", "দোকান খুলতে Seller অ্যাকাউন্ট ব্যবহার করুন।");
+    return;
+  }
+
   const name = document.getElementById("shopName").value.trim();
+  const description = document.getElementById("shopDescription").value.trim();
   const slug = makeSlug(name);
 
   if (!name || !slug) {
@@ -151,21 +211,31 @@ window.createShop = async function () {
     const existing = await getDoc(shopRef);
 
     if (existing.exists()) {
-      message("shopMessage", "এই দোকানের URL আগে থেকেই ব্যবহৃত হচ্ছে।");
+      message("shopMessage", "এই দোকানের নাম আগে থেকেই ব্যবহৃত হচ্ছে।");
+      return;
+    }
+
+    const myShop = await getMyShop();
+
+    if (myShop) {
+      message("shopMessage", "আপনার ইতিমধ্যে একটি দোকান আছে।");
       return;
     }
 
     await setDoc(shopRef, {
       name,
       slug,
+      description,
       ownerId: currentUser.uid,
       status: "active",
       createdAt: serverTimestamp()
     });
 
-    message("shopMessage", "আপনার দোকান তৈরি হয়েছে এবং Active!");
+    message("shopMessage", "আপনার দোকান তৈরি হয়েছে!");
+
     await loadShops();
     await loadDashboard();
+
   } catch (error) {
     message("shopMessage", error.message);
   }
@@ -183,13 +253,12 @@ async function loadShops() {
     );
 
     const snapshot = await getDocs(q);
+    box.innerHTML = "";
 
     if (snapshot.empty) {
       box.textContent = "এখনো কোনো দোকান তৈরি হয়নি।";
       return;
     }
-
-    box.innerHTML = "";
 
     snapshot.forEach(item => {
       const shop = item.data();
@@ -198,23 +267,24 @@ async function loadShops() {
       card.className = "shop-card";
 
       const heading = document.createElement("h3");
-      heading.textContent = shop.name;
+      heading.textContent = shop.name || "দোকান";
+
+      const description = document.createElement("p");
+      description.textContent = shop.description || "";
 
       const status = document.createElement("p");
       status.textContent = "Active Shop";
 
-      const link = document.createElement("p");
-      link.textContent = "Shop URL: /shop/" + shop.slug;
-
-      card.append(heading, status, link);
+      card.append(heading, description, status);
       box.appendChild(card);
     });
+
   } catch (error) {
     box.textContent = "দোকান লোড করা যায়নি: " + error.message;
   }
 }
 
-// GET SELLER SHOP
+// GET MY SHOP
 async function getMyShop() {
   if (!currentUser) return null;
 
@@ -239,6 +309,11 @@ window.addProduct = async function () {
     return;
   }
 
+  if (currentRole !== "seller") {
+    message("productMessage", "পণ্য আপলোড করতে Seller অ্যাকাউন্ট ব্যবহার করুন।");
+    return;
+  }
+
   try {
     const shop = await getMyShop();
 
@@ -250,8 +325,7 @@ window.addProduct = async function () {
     const name = document.getElementById("productName").value.trim();
     const price = Number(document.getElementById("productPrice").value);
     const image = document.getElementById("productImage").value.trim();
-    const description =
-      document.getElementById("productDescription").value.trim();
+    const description = document.getElementById("productDescription").value.trim();
 
     if (!name || !Number.isFinite(price) || price <= 0) {
       message("productMessage", "সঠিক পণ্যের নাম ও দাম দিন।");
@@ -270,6 +344,7 @@ window.addProduct = async function () {
       description,
       sellerId: currentUser.uid,
       shopId: shop.id,
+      status: "active",
       createdAt: serverTimestamp()
     });
 
@@ -281,6 +356,7 @@ window.addProduct = async function () {
     document.getElementById("productDescription").value = "";
 
     await loadProducts();
+
   } catch (error) {
     message("productMessage", error.message);
   }
@@ -302,7 +378,8 @@ async function loadProducts() {
     for (const shopDoc of shops.docs) {
       const products = await getDocs(query(
         collection(db, "products"),
-        where("shopId", "==", shopDoc.id)
+        where("shopId", "==", shopDoc.id),
+        where("status", "==", "active")
       ));
 
       products.forEach(productDoc => {
@@ -315,6 +392,7 @@ async function loadProducts() {
 
     allProducts = results;
     displayProducts(allProducts);
+
   } catch (error) {
     box.textContent = "পণ্য লোড করা যায়নি: " + error.message;
   }
@@ -346,7 +424,7 @@ function displayProducts(products) {
     }
 
     const title = document.createElement("h3");
-    title.textContent = product.name;
+    title.textContent = product.name || "পণ্য";
 
     const price = document.createElement("p");
     price.textContent = "৳ " + product.price;
@@ -354,21 +432,21 @@ function displayProducts(products) {
     const description = document.createElement("p");
     description.textContent = product.description || "";
 
-    const orderButton = document.createElement("button");
-    orderButton.textContent = "অর্ডার করুন";
-    orderButton.addEventListener("click", () => {
+    const button = document.createElement("button");
+    button.textContent = "অর্ডার করুন";
+    button.addEventListener("click", () => {
       window.placeOrder(product.id);
     });
 
-    card.append(title, price, description, orderButton);
+    card.append(title, price, description, button);
     box.appendChild(card);
   });
 }
 
 // SEARCH
 window.searchProducts = function () {
-  const term = document.getElementById("searchInput")
-    .value.trim().toLowerCase();
+  const term = document.getElementById("searchInput").value
+    .trim().toLowerCase();
 
   displayProducts(allProducts.filter(product =>
     (product.name || "").toLowerCase().includes(term)
@@ -383,15 +461,19 @@ window.placeOrder = async function (productId) {
   }
 
   try {
-    const productRef = doc(db, "products", productId);
-    const productSnap = await getDoc(productRef);
+    const productSnap = await getDoc(doc(db, "products", productId));
 
     if (!productSnap.exists()) {
-      alert("পণ্যটি আর পাওয়া যাচ্ছে না।");
+      alert("পণ্যটি পাওয়া যাচ্ছে না।");
       return;
     }
 
     const product = productSnap.data();
+
+    if (product.status !== "active") {
+      alert("পণ্যটি বর্তমানে পাওয়া যাচ্ছে না।");
+      return;
+    }
 
     if (product.sellerId === currentUser.uid) {
       alert("নিজের পণ্য নিজে অর্ডার করা যাবে না।");
@@ -410,8 +492,10 @@ window.placeOrder = async function (productId) {
     });
 
     alert("আপনার অর্ডার গ্রহণ করা হয়েছে!");
+
     await loadCustomerOrders();
     await loadSellerOrders();
+
   } catch (error) {
     alert("অর্ডার করা যায়নি: " + error.message);
   }
@@ -419,7 +503,7 @@ window.placeOrder = async function (productId) {
 
 // CUSTOMER ORDERS
 async function loadCustomerOrders() {
-  const box = document.getElementById("orderList");
+  const box = document.getElementById("myOrders");
   if (!box || !currentUser) return;
 
   try {
@@ -439,11 +523,15 @@ async function loadCustomerOrders() {
     snapshot.forEach(item => {
       const order = item.data();
       const row = document.createElement("p");
+
       row.textContent =
-        order.productName + " — ৳" + order.price +
+        (order.productName || "পণ্য") +
+        " — ৳" + order.price +
         " — " + order.status;
+
       box.appendChild(row);
     });
+
   } catch (error) {
     box.textContent = error.message;
   }
@@ -451,7 +539,7 @@ async function loadCustomerOrders() {
 
 // SELLER ORDERS
 async function loadSellerOrders() {
-  const box = document.getElementById("sellerOrderList");
+  const box = document.getElementById("sellerOrders");
   if (!box || !currentUser) return;
 
   try {
@@ -476,7 +564,8 @@ async function loadSellerOrders() {
 
       const title = document.createElement("p");
       title.textContent =
-        order.productName + " — ৳" + order.price +
+        (order.productName || "পণ্য") +
+        " — ৳" + order.price +
         " — " + order.status;
 
       const select = document.createElement("select");
@@ -497,12 +586,13 @@ async function loadSellerOrders() {
       card.append(title, select);
       box.appendChild(card);
     });
+
   } catch (error) {
     box.textContent = error.message;
   }
 }
 
-// UPDATE ORDER STATUS
+// UPDATE ORDER
 window.updateOrder = async function (orderId, status) {
   const allowed = [
     "Pending", "Processing", "Shipped",
@@ -512,12 +602,11 @@ window.updateOrder = async function (orderId, status) {
   if (!allowed.includes(status)) return;
 
   try {
-    await updateDoc(doc(db, "orders", orderId), {
-      status
-    });
+    await updateDoc(doc(db, "orders", orderId), { status });
 
-    alert("অর্ডারের অবস্থা আপডেট হয়েছে।");
+    alert("অর্ডারের অবস্থা আপডেট হয়েছে!");
     await loadSellerOrders();
+
   } catch (error) {
     alert("আপডেট করা যায়নি: " + error.message);
   }
@@ -525,7 +614,7 @@ window.updateOrder = async function (orderId, status) {
 
 // DASHBOARD
 async function loadDashboard() {
-  const box = document.getElementById("dashboardInfo");
+  const box = document.getElementById("dashboardData");
   if (!box) return;
 
   if (!currentUser) {
@@ -536,12 +625,12 @@ async function loadDashboard() {
   try {
     const shop = await getMyShop();
 
+    box.innerHTML = "";
+
     if (!shop) {
       box.textContent = "আপনার এখনো কোনো দোকান নেই। দোকান খুলুন।";
       return;
     }
-
-    box.innerHTML = "";
 
     const heading = document.createElement("h3");
     heading.textContent = shop.name;
@@ -549,11 +638,17 @@ async function loadDashboard() {
     const status = document.createElement("p");
     status.textContent = "Shop Status: " + shop.status;
 
-    const link = document.createElement("p");
-    link.textContent = "Shop URL: /shop/" + shop.slug;
+    const description = document.createElement("p");
+    description.textContent = shop.description || "";
 
-    box.append(heading, status, link);
+    box.append(heading, status, description);
+
   } catch (error) {
     box.textContent = error.message;
   }
 }
+
+// HTML BUTTON ACCESS
+window.loadDashboard = loadDashboard;
+window.loadMyOrders = loadCustomerOrders;
+window.loadSellerOrders = loadSellerOrders;
