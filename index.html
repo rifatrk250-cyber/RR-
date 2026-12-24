@@ -1,54 +1,286 @@
-<!-- PREMIUM DEVIL INTRO -->
-<section class="devil-intro" id="home">
 
-  <div class="intro-glow"></div>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="DEVIL ECOMMERCE - আপনার স্বপ্ন, আমাদের অঙ্গীকার।">
+  <title>DEVIL ECOMMERCE | Premium Marketplace</title>
+  <link rel="stylesheet" href="./Style.css">
+</head>
 
-  <div class="intro-content">
+<body>
 
-    <span class="intro-tag">
-      WELCOME TO DEVIL ECOMMERCE
-    </span>
-
-    <h2>
-      একটি স্বপ্ন থেকেই<br>
-      শুরু হয় <span>নতুন পথচলা।</span>
-    </h2>
-
-    <h3>
-      আপনার স্বপ্ন, আমাদের অঙ্গীকার।
-    </h3>
-
-    <p>
-      প্রত্যেক মানুষের জীবনে থাকে কিছু স্বপ্ন,
-      কিছু আশা আর সামনে এগিয়ে যাওয়ার ইচ্ছা।
-      কেউ খুঁজছেন পছন্দের পণ্য, কেউ স্বপ্ন দেখছেন
-      নিজের একটি ব্যবসা গড়ার।
-    </p>
-
-    <p>
-      সেই স্বপ্নের যাত্রায় আপনার পাশে থাকতে
-      তৈরি DEVIL ECOMMERCE।
-    </p>
-
-    <div class="intro-highlight">
-      আপনার ছোট্ট উদ্যোগই একদিন হয়ে উঠতে পারে
-      বড় সাফল্যের গল্প।
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">D</span>
+    <div>
+      <h1>DEVIL <span>ECOMMERCE</span></h1>
+      <small>PREMIUM MARKETPLACE</small>
     </div>
-
-    <div class="intro-buttons">
-      <a href="#products" class="intro-primary">
-        Explore Products
-      </a>
-
-      <a href="#seller" class="intro-secondary">
-        Open Your Shop
-      </a>
-    </div>
-
-    <div class="intro-footer">
-      SHOP SMART · DREAM BIG · GROW TOGETHER
-    </div>
-
   </div>
 
-</section>
+  <button class="menu-btn" id="menuButton"
+    onclick="toggleMenu()" aria-expanded="false">☰</button>
+
+  <nav id="menu" class="menu">
+    <a href="#home" onclick="closeMenu()">Home</a>
+    <a href="#shops" onclick="closeMenu()">All Shops</a>
+    <a href="#products" onclick="closeMenu()">Products</a>
+    <a href="#account" onclick="closeMenu()">Registration / Login</a>
+    <a href="#seller" onclick="closeMenu()">Open Your Shop</a>
+    <a href="#add-product" onclick="closeMenu()">Upload Product</a>
+    <a href="#dashboard" onclick="closeMenu()">Seller Dashboard</a>
+    <a href="#orders" onclick="closeMenu()">My Orders</a>
+    <a href="#seller-orders" onclick="closeMenu()">Customer Orders</a>
+    <a href="#account" onclick="closeMenu()">My Account</a>
+    <a href="#" onclick="logoutUser(); closeMenu()">Logout</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="devil-intro" id="home">
+    <div class="intro-glow"></div>
+
+    <div class="intro-content">
+      <span class="intro-tag">WELCOME TO DEVIL ECOMMERCE</span>
+
+      <h2>
+        একটি স্বপ্ন থেকেই<br>
+        শুরু হয় <span>নতুন পথচলা।</span>
+      </h2>
+
+      <h3>আপনার স্বপ্ন, আমাদের অঙ্গীকার।</h3>
+
+      <p>
+        প্রত্যেক মানুষের জীবনে থাকে কিছু স্বপ্ন, কিছু আশা আর সামনে
+        এগিয়ে যাওয়ার ইচ্ছা। কেউ খুঁজছেন পছন্দের পণ্য, কেউ স্বপ্ন
+        দেখছেন নিজের একটি ব্যবসা গড়ার।
+      </p>
+
+      <p>
+        সেই স্বপ্নের যাত্রায় আপনার পাশে থাকতে তৈরি
+        <strong>DEVIL ECOMMERCE</strong>।
+      </p>
+
+      <div class="intro-highlight">
+        আপনার ছোট্ট উদ্যোগই একদিন হয়ে উঠতে পারে বড় সাফল্যের গল্প।
+      </div>
+
+      <div class="intro-buttons">
+        <a href="#products" class="intro-primary">Explore Products</a>
+        <a href="#seller" class="intro-secondary">Open Your Shop</a>
+      </div>
+
+      <div class="intro-footer">
+        SHOP SMART · DREAM BIG · GROW TOGETHER
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-heading">
+      <span>OUR PLATFORM</span>
+      <h2>এক জায়গায় সব সুবিধা</h2>
+      <p>কেনাকাটা করুন, নিজের ব্যবসা শুরু করুন।</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>🛍️ Online Shopping</h3>
+        <p>বিভিন্ন দোকানের পণ্য এক জায়গায় খুঁজে নিন।</p>
+      </div>
+      <div class="feature-card">
+        <h3>🏪 Create Your Shop</h3>
+        <p>নিজের অনলাইন দোকান তৈরি করুন।</p>
+      </div>
+      <div class="feature-card">
+        <h3>📦 Order Management</h3>
+        <p>আপনার অর্ডারের তথ্য দেখুন।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section class="section" id="account">
+    <div class="section-heading">
+      <span>YOUR ACCOUNT</span>
+      <h2>Login / Registration</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Create Account</h3>
+
+      <input id="name" type="text" placeholder="আপনার নাম">
+      <input id="email" type="email" placeholder="ইমেইল">
+      <input id="password" type="password" placeholder="পাসওয়ার্ড">
+
+      <select id="role">
+        <option value="customer">Customer</option>
+        <option value="seller">Seller</option>
+      </select>
+
+      <button class="primary-btn" onclick="registerUser()">
+        Register
+      </button>
+
+      <div class="line"></div>
+
+      <h3>Login</h3>
+      <input id="loginEmail" type="email" placeholder="ইমেইল">
+      <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+
+      <button class="primary-btn" onclick="loginUser()">
+        Login
+      </button>
+
+      <button class="secondary-btn" onclick="logoutUser()">
+        Logout
+      </button>
+    </div>
+  </section>
+
+  <!-- OPEN SHOP -->
+  <section class="section" id="seller">
+    <div class="section-heading">
+      <span>START YOUR BUSINESS</span>
+      <h2>Open Your Shop</h2>
+    </div>
+
+    <div class="panel">
+      <input id="shopName" type="text" placeholder="দোকানের নাম">
+      <textarea id="shopDescription" placeholder="দোকানের বিবরণ"></textarea>
+      <button class="primary-btn" onclick="createShop()">
+        Create Shop
+      </button>
+    </div>
+  </section>
+
+  <!-- SHOPS -->
+  <section class="section" id="shops">
+    <div class="section-heading">
+      <span>OUR STORES</span>
+      <h2>Explore All Shops</h2>
+    </div>
+
+    <div id="shopList" class="product-grid">
+      <p>দোকানের তথ্য লোড হচ্ছে...</p>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="section" id="products">
+    <div class="section-heading">
+      <span>DISCOVER PRODUCTS</span>
+      <h2>Explore Products</h2>
+    </div>
+
+    <input id="searchInput" type="search"
+      placeholder="পণ্যের নাম লিখে খুঁজুন..."
+      oninput="searchProducts()">
+
+    <div id="productList" class="product-grid">
+      <p>পণ্যের তথ্য লোড হচ্ছে...</p>
+    </div>
+  </section>
+
+  <!-- ADD PRODUCT -->
+  <section class="section" id="add-product">
+    <div class="section-heading">
+      <span>SELL ONLINE</span>
+      <h2>Upload Product</h2>
+    </div>
+
+    <div class="panel">
+      <input id="productName" type="text" placeholder="পণ্যের নাম">
+      <input id="productPrice" type="number" placeholder="পণ্যের দাম">
+      <input id="productImage" type="url" placeholder="ছবির URL">
+      <textarea id="productDescription"
+        placeholder="পণ্যের বিবরণ"></textarea>
+
+      <button class="primary-btn" onclick="addProduct()">
+        Upload Product
+      </button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="section" id="dashboard">
+    <div class="section-heading">
+      <span>SELLER CENTER</span>
+      <h2>Seller Dashboard</h2>
+    </div>
+
+    <div id="dashboardData" class="panel">
+      <p>Dashboard-এর তথ্য এখানে দেখা যাবে।</p>
+      <button class="primary-btn" onclick="loadDashboard()">
+        Refresh Dashboard
+      </button>
+    </div>
+  </section>
+
+  <!-- MY ORDERS -->
+  <section class="section" id="orders">
+    <div class="section-heading">
+      <span>YOUR PURCHASES</span>
+      <h2>My Orders</h2>
+    </div>
+
+    <div id="myOrders" class="panel">
+      <p>আপনার অর্ডার এখানে দেখা যাবে।</p>
+      <button class="primary-btn" onclick="loadMyOrders()">
+        View My Orders
+      </button>
+    </div>
+  </section>
+
+  <!-- SELLER ORDERS -->
+  <section class="section" id="seller-orders">
+    <div class="section-heading">
+      <span>SELLER CENTER</span>
+      <h2>Customer Orders</h2>
+    </div>
+
+    <div id="sellerOrders" class="panel">
+      <p>কাস্টমারের অর্ডার এখানে দেখা যাবে।</p>
+      <button class="primary-btn" onclick="loadSellerOrders()">
+        View Customer Orders
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <h2>DEVIL <span>ECOMMERCE</span></h2>
+  <p>Your Marketplace. Your Business. Your Future.</p>
+  <p>© 2026 DEVIL ECOMMERCE. All rights reserved.</p>
+</footer>
+
+<script>
+function toggleMenu() {
+  const menu = document.getElementById("menu");
+  const button = document.getElementById("menuButton");
+  menu.classList.toggle("menu-open");
+  button.setAttribute(
+    "aria-expanded",
+    menu.classList.contains("menu-open")
+  );
+}
+
+function closeMenu() {
+  document.getElementById("menu").classList.remove("menu-open");
+  document.getElementById("menuButton")
+    .setAttribute("aria-expanded", "false");
+}
+</script>
+
+<script type="module" src="./firebase.js"></script>
+<script type="module" src="./Script.js"></script>
+
+</body>
+</html>
